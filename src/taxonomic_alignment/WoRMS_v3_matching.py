@@ -394,20 +394,40 @@ def _safe_str_or_na(x):
     return str(x).strip() if isinstance(x, str) else str(x)
 
 
+_SILVA_RANK_PREFIX = re.compile(r'^[a-z]__')
+_PR2_ORGANELLE_SUFFIX = re.compile(r':(nucl|plas|mito|apic)$')
+_PR2_PLACEHOLDER_RANK = re.compile(r'_X+(_sp\.?)?$')
+
+def _strip_classifier_tokens(name):
+    """
+    Remove classifier formatting from one taxonomy rank so it can be matched by name.
+    SILVA prefixes ranks ("d__Bacteria", "p__Proteobacteria"); PR2 adds organelle
+    suffixes ("Cryptophyta:nucl") and fills unnamed ranks with placeholders
+    ("Cryptophyta_X", "Dinophyceae_XX"). Placeholders are dropped (returns None).
+    """
+    name = name.strip()
+    name = _SILVA_RANK_PREFIX.sub('', name)
+    name = _PR2_ORGANELLE_SUFFIX.sub('', name)
+    if not name or _PR2_PLACEHOLDER_RANK.search(name):
+        return None
+    return name
+
 def parse_semicolon_taxonomy(tax_string):
     """
     Helper function to parse and clean a semicolon-separated taxonomy string.
     """
     if pd.isna(tax_string) or not str(tax_string).strip():
         return []
-    
-    # Fast string cleaning with chained replacements
-    cleaned_string = str(tax_string).replace('_', ' ').replace('-', ' ').replace('/', ' ')
-    
+
     # Split and clean in one pass
     cleaned_names = []
-    for name in cleaned_string.split(';'):
-        name = name.strip()
+    for name in str(tax_string).split(';'):
+        name = _strip_classifier_tokens(name)
+        if name is None:
+            continue
+
+        # Fast string cleaning with chained replacements
+        name = name.replace('_', ' ').replace('-', ' ').replace('/', ' ').strip()
         if not name or name.lower() == 'unassigned':
             continue
             
