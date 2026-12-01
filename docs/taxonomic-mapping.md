@@ -5,7 +5,7 @@ Taxonomic assignment (matching ASVs/OTUs to taxa) happens before edna2obis. Taxo
 
 ## WoRMS
 
-- Clean `verbatimIdentification`: split by `;`, replace `_ - /` with spaces, trim, remove trailing “sp.”/“spp.” and numbers, drop empty/“unassigned”.
+- Clean `verbatimIdentification`: split by `;`, remove SILVA rank prefixes (`d__`, `p__`, etc.) and PR2 organelle suffixes (`:nucl`, `:plas`, `:mito`, `:apic`), drop PR2 placeholder ranks (`Cryptophyta_X`, `Dinophyceae_XXX_sp.`), replace `_ - /` with spaces, trim, remove trailing “sp.”/“spp.” and numbers, drop empty/“unassigned”. `verbatimIdentification` itself is published unchanged.
 - If it exists as a species by AphiaID in the local reference database file provided (optionally), look up AphiaID directly and fill fields.
 - Otherwise, use WoRMS “Match Names”:
   - Start from the most specific level (ex: species) and move broader only if needed.
