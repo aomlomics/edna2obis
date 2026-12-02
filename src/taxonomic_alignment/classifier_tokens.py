@@ -14,6 +14,10 @@ CLASSIFIER_PRESETS = {
     'SILVA': {
         'prefixes': [r'[a-z]__'],
     },
+    # SINTAX and UTAX single-letter rank prefixes: "k:Bacteria", "d:Bacteria", "p:Firmicutes"
+    'SINTAX/UTAX': {
+        'prefixes': [r'[a-z]:'],
+    },
     # PR2 organelle suffixes ("Cryptophyta:nucl") and placeholder ranks for unnamed levels
     # ("Cryptophyta_X", "Dinophyceae_XXX", "Dinophyceae_XXX_sp.")
     'PR2': {
