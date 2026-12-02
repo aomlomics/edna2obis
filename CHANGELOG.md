@@ -6,8 +6,12 @@ See [docs/RELEASING.md](docs/RELEASING.md) for how releases are made.
 
 ## [Unreleased]
 
+### Added
+- `src/taxonomic_alignment/classifier_tokens.py`: presets (`CLASSIFIER_PRESETS`) for the formatting reference databases add to taxonomy ranks, shared by WoRMS and GBIF matching. Add an entry there to handle another reference database.
+
 ### Fixed
-- WoRMS matching now removes SILVA rank prefixes (`d__`, `p__`, ...) before looking names up, as GBIF matching already did. Before, every rank of a SILVA taxonomy string was sent as e.g. `d Bacteria` and nothing matched, so all 16S records became `incertae sedis`. PR2 organelle suffixes (`:nucl`, `:plas`, `:mito`, `:apic`) are removed and PR2 placeholder ranks (`Cryptophyta_X`, `Dinophyceae_XXX_sp.`) are skipped. `verbatimIdentification` is published unchanged.
+- WoRMS matching now removes SILVA rank prefixes (`d__`, `p__`, ...) before looking names up, as GBIF matching already did. Before, every rank of a SILVA taxonomy string was sent as e.g. `d Bacteria` and nothing matched, so all 16S records became `incertae sedis`.
+- WoRMS and GBIF matching remove PR2 organelle suffixes (`:nucl`, `:plas`, `:mito`, `:apic`) and skip PR2 placeholder ranks (`Cryptophyta_X`, `Dinophyceae_XXX_sp.`), which were sent as names and failed. GBIF matching also removes `k__` and any other single-letter rank prefix, not only `d__ p__ c__ o__ f__ g__ s__`. `verbatimIdentification` is published unchanged.
 
 ## [4.0.1] - 2026-11-24
 
