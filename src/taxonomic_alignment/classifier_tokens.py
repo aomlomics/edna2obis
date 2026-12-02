@@ -18,6 +18,13 @@ CLASSIFIER_PRESETS = {
     'SINTAX': {
         'prefixes': [r'[dkpcofgst]:'],
     },
+    # UNITE (QIIME release) rank prefixes: "k__Fungi", "s__Alternaria_planifunda". Its species
+    # hypothesis rank ("sh__SH1206915.10FU") is not a name, and "unidentified" marks a missing rank
+    # ("f__unidentified"), so both are skipped.
+    'UNITE': {
+        'prefixes': [r'[kpcofgs]__'],
+        'skip_ranks': [r'sh__\S+', r'unidentified'],
+    },
     # PR2 organelle suffixes ("Cryptophyta:nucl", PR2 4.14.0 changelog) and placeholder ranks for
     # unnamed levels ("Cryptophyta_X", "Dinophyceae_XXX", "Dinophyceae_XXX_sp.")
     'PR2': {
@@ -37,12 +44,13 @@ def _compile(kind, template):
 _PREFIX = _compile('prefixes', r'^(?:{})')
 _SUFFIX = _compile('suffixes', r'(?:{})$')
 _PLACEHOLDER = _compile('placeholders', r'(?:{})$')
+_SKIP_RANK = _compile('skip_ranks', r'^(?:{})$')
 
 
 def strip_classifier_tokens(name):
     """
     Remove classifier prefixes and suffixes from one taxonomy rank.
-    Returns None for a placeholder rank or a rank that is empty once stripped.
+    Returns None for a placeholder or skipped rank, or a rank that is empty once stripped.
     """
     name = str(name).strip()
     if _PREFIX:
@@ -50,6 +58,6 @@ def strip_classifier_tokens(name):
     if _SUFFIX:
         name = _SUFFIX.sub('', name)
     name = name.strip()
-    if not name or (_PLACEHOLDER and _PLACEHOLDER.search(name)):
+    if not name or (_PLACEHOLDER and _PLACEHOLDER.search(name)) or (_SKIP_RANK and _SKIP_RANK.match(name)):
         return None
     return name

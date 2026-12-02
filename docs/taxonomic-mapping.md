@@ -24,6 +24,7 @@ Before matching, WoRMS and GBIF both remove the formatting that reference databa
 
 - SILVA rank prefixes: `d__Bacteria` → `Bacteria` (`d__ p__ c__ o__ f__ g__ s__`).
 - SINTAX rank prefixes: `d:Bacteria` → `Bacteria` (`d: k: p: c: o: f: g: s: t:`). SINTAX output separates ranks with commas, so convert them to `;` before filling in the taxonomy table.
+- UNITE rank prefixes: `k__Fungi` → `Fungi` (`k__ p__ c__ o__ f__ g__ s__`). The species hypothesis rank (`sh__SH1206915.10FU`) and missing ranks (`f__unidentified`) are skipped.
 - PR2 organelle suffixes: `Cryptophyta:nucl` → `Cryptophyta` (also `:plas`, `:apic`, `:chrom`, `:mito`).
 - PR2 placeholder ranks for unnamed levels (`Cryptophyta_X`, `Dinophyceae_XXX`, `Dinophyceae_XXX_sp.`) are skipped.
 

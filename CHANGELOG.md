@@ -19,6 +19,7 @@ See [docs/RELEASING.md](docs/RELEASING.md) for how releases are made.
 - GBIF matching works with pygbif 0.6.6 and later, which call GBIF's v2 match service. edna2obis now asks it for the GBIF Backbone checklist and converts the response to the v1 layout, so results match older pygbif. The `pygbif<=0.6.5` pin stays for now.
 - WoRMS matching now removes SILVA rank prefixes (`d__`, `p__`, ...) before looking names up, as GBIF matching already did. Before, every rank of a SILVA taxonomy string was sent as e.g. `d Bacteria` and nothing matched, so all 16S records became `incertae sedis`.
 - WoRMS and GBIF matching remove PR2 organelle suffixes (`:nucl`, `:plas`, `:apic`, `:chrom`, `:mito`) and skip PR2 placeholder ranks (`Cryptophyta_X`, `Dinophyceae_XXX_sp.`), which were sent as names and failed.
+- WoRMS and GBIF matching remove UNITE rank prefixes (`k__Fungi`) and skip UNITE's species hypothesis rank (`sh__SH1206915.10FU`) and missing ranks (`f__unidentified`), which were sent as names.
 - WoRMS and GBIF matching remove SINTAX rank prefixes (`d:Bacteria`, `p:Firmicutes`). SINTAX separates ranks with commas, so these strings need converting to `;` first. `verbatimIdentification` is published unchanged.
 
 ## [4.0.1] - 2026-11-24
