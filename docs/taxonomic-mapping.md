@@ -22,9 +22,9 @@ Taxonomic assignment (matching ASVs/OTUs to taxa) happens before edna2obis. Taxo
 
 Before matching, WoRMS and GBIF both remove the formatting that reference databases add to each rank. The presets are in `CLASSIFIER_PRESETS` in `src/taxonomic_alignment/classifier_tokens.py`, and all of them are applied:
 
-- SILVA (and Greengenes) rank prefixes: `d__Bacteria` → `Bacteria`, `k__`, `p__`, etc.
-- SINTAX and UTAX single-letter rank prefixes: `k:Bacteria` → `Bacteria`, `d:`, `p:`, etc.
-- PR2 organelle suffixes: `Cryptophyta:nucl` → `Cryptophyta` (also `:plas`, `:mito`, `:apic`).
+- SILVA rank prefixes: `d__Bacteria` → `Bacteria` (`d__ p__ c__ o__ f__ g__ s__`).
+- SINTAX rank prefixes: `d:Bacteria` → `Bacteria` (`d: k: p: c: o: f: g: s: t:`). SINTAX output separates ranks with commas, so convert them to `;` before filling in the taxonomy table.
+- PR2 organelle suffixes: `Cryptophyta:nucl` → `Cryptophyta` (also `:plas`, `:apic`, `:chrom`, `:mito`).
 - PR2 placeholder ranks for unnamed levels (`Cryptophyta_X`, `Dinophyceae_XXX`, `Dinophyceae_XXX_sp.`) are skipped.
 
 To handle another reference database or token, add or edit an entry in `CLASSIFIER_PRESETS`.
