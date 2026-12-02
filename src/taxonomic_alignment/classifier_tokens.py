@@ -10,18 +10,18 @@ Only the names sent to WoRMS/GBIF change; verbatimIdentification is published as
 import re
 
 CLASSIFIER_PRESETS = {
-    # SILVA (and Greengenes) rank prefixes: "d__Bacteria", "p__Proteobacteria", "k__Bacteria"
+    # SILVA rank prefixes: "d__Bacteria", "p__Proteobacteria"
     'SILVA': {
-        'prefixes': [r'[a-z]__'],
+        'prefixes': [r'[dpcofgs]__'],
     },
-    # SINTAX and UTAX single-letter rank prefixes: "k:Bacteria", "d:Bacteria", "p:Firmicutes"
-    'SINTAX/UTAX': {
-        'prefixes': [r'[a-z]:'],
+    # SINTAX single-letter rank prefixes: "d:Bacteria", "k:Fungi", "t:" for strain (VSEARCH manual)
+    'SINTAX': {
+        'prefixes': [r'[dkpcofgst]:'],
     },
-    # PR2 organelle suffixes ("Cryptophyta:nucl") and placeholder ranks for unnamed levels
-    # ("Cryptophyta_X", "Dinophyceae_XXX", "Dinophyceae_XXX_sp.")
+    # PR2 organelle suffixes ("Cryptophyta:nucl", PR2 4.14.0 changelog) and placeholder ranks for
+    # unnamed levels ("Cryptophyta_X", "Dinophyceae_XXX", "Dinophyceae_XXX_sp.")
     'PR2': {
-        'suffixes': [r':nucl', r':plas', r':mito', r':apic'],
+        'suffixes': [r':nucl', r':plas', r':apic', r':chrom', r':mito'],
         'placeholders': [r'_X+(_sp\.?)?'],
     },
 }
