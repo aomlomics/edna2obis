@@ -11,6 +11,7 @@ import json
 import urllib.error
 import urllib.request
 
+from .classifier_tokens import strip_classifier_tokens
 from .lookup_failures import (
     TaxonomicLookupFailed,
     call_with_retry,
@@ -68,10 +69,10 @@ def parse_semicolon_taxonomy(tax_string):
     parts = str(tax_string).split(';')
     cleaned_parts = []
     for part in parts:
-        # Strip leading/trailing whitespace from the part
-        clean_part = part.strip()
-        # Remove prefixes like d__, p__, c__, f__, g__, s__, o__
-        clean_part = re.sub(r'^[dpcofgs]__', '', clean_part)
+        # Remove classifier prefixes/suffixes (d__, :nucl, ...) and skip placeholder ranks (Cryptophyta_X)
+        clean_part = strip_classifier_tokens(part)
+        if clean_part is None:
+            continue
         # Replace underscores, hyphens, and slashes with spaces
         clean_part = clean_part.replace('_', ' ').replace('-', ' ').replace('/', ' ')
         # Remove any lingering "sp." or "spp." at the end of a name
