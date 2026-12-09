@@ -1731,7 +1731,30 @@ def drop_empty_analysis_rows(data, reporter):
         raise Exception(error_msg)
 
 
-def drop_some_na_columns(data, reporter):
+def _emof_template_columns(params, source_aliases):
+    """Metadata columns the eMoF template reads, so drop_some_na_columns keeps them.
+
+    A measurement's source is verbatimMeasurementType (else measurementType), plus any
+    emof_source_aliases fallbacks. '<field>_unit' is kept only when the template unit is
+    'provided'; a unit column next to a blank template unit makes the eMoF builder stop.
+    """
+    if not params or not params.get('emof_enabled', True):
+        return set()
+    template_path = params.get('emof_template_path', 'data/example_raw/eMoF_Fields_edna2obis.tsv')
+    template_df = pd.read_csv(template_path, sep='\t', dtype=str).fillna('')
+    keep = set()
+    for _, row in template_df.iterrows():
+        field = str(row.get('verbatimMeasurementType', '')).strip() or str(row.get('measurementType', '')).strip()
+        if not field:
+            continue
+        candidates = [field] + [str(a).strip() for a in (source_aliases.get(field) or [])]
+        keep.update(candidates)
+        if str(row.get('measurementUnit', '')).strip().lower() == 'provided':
+            keep.update(f"{c}_unit" for c in candidates)
+    return keep
+
+
+def drop_some_na_columns(data, reporter, params=None):
     """Now lets check for columns or rows with SOME missing values"""
     reporter.add_section("Now lets check for columns or rows with SOME missing values", level=2)
     
@@ -1790,6 +1813,16 @@ def drop_some_na_columns(data, reporter):
                             preserve_cols.add(f"{str(ft).strip()}_unit")
         except Exception:
             preserve_cols = set()
+            mapper = {}
+
+        # Also preserve the columns the eMoF template reads. Missing values in them are
+        # skipped per sample by the eMoF builder, so they don't need the whole column dropped.
+        try:
+            aliases = mapper.get('emof_source_aliases') or {}
+            emof_cols = _emof_template_columns(params, aliases if isinstance(aliases, dict) else {})
+            preserve_cols.update(emof_cols)
+        except Exception as e:
+            reporter.add_warning(f"Could not read the eMoF template to preserve its columns: {e}")
 
         for sheet_name in sheets_to_clean:
             if sheet_name in data and not data[sheet_name].empty: # Check if DataFrame exists and is not empty
@@ -2098,7 +2131,7 @@ def main(config_path=None):
 
         # Optional: drop columns with some missing values (quiet)
         with perf_log.step("drop_some_na_columns"):
-            data = drop_some_na_columns(data, reporter)
+            data = drop_some_na_columns(data, reporter, params)
 
         perf_log.set_post_prep_table_metrics(params, raw_data_tables)
 

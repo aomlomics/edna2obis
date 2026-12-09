@@ -13,12 +13,14 @@ Key behavior:
 - Value rules:
   - If template.measurementValue is non-blank: treat as categorical. Emit rows only where the source value equals the template value (trimmed, case-insensitive by default). Otherwise, do not emit for that occurrence.
   - If template.measurementValue is blank: treat as numeric/direct. Copy source value into measurementValue. Skip occurrences where the value is NA (no fabrication).
+  - FAIRe missing-data placeholders ('not collected', 'not applicable', 'missing: <reason>', ...) count as NA, so they are never emitted as measurement values.
 - Occurrences included: only those present in the final, taxonomically matched occurrence file (occurrence_{api}_matched.csv). This excludes controls/blank samples automatically.
 """
 
 from __future__ import annotations
 
 import os
+import re
 import csv
 import heapq
 import tempfile
@@ -52,6 +54,26 @@ def _normalize_str(val) -> str:
     if pd.isna(val):
         return ''
     return str(val).strip()
+
+
+# FAIRe missing-data placeholders, including the "missing: <reason>" form.
+_FAIRE_PLACEHOLDER_RE = re.compile(
+    r"^(missing|not applicable|not collected|not provided|restricted access)(:.*)?$",
+    re.IGNORECASE,
+)
+
+
+def _is_missing(val) -> bool:
+    """True for NaN / pd.NA / NaT, blank strings and FAIRe placeholders."""
+    if val is None:
+        return True
+    try:
+        if pd.isna(val):
+            return True
+    except (TypeError, ValueError):
+        pass
+    s = str(val).strip()
+    return s == '' or bool(_FAIRE_PLACEHOLDER_RE.match(s))
 
 
 def _case_insensitive_equal(a, b) -> bool:
@@ -136,26 +158,10 @@ def _resolve_measurement_linkage(
 
 
 def _normalize_na_inplace(arr):
-    """Replace NaN / pd.NA / NaT / blank-string entries in-place with None."""
+    """Replace NaN / pd.NA / NaT / blank-string / FAIRe placeholder entries in-place with None."""
     for j in range(len(arr)):
-        v = arr[j]
-        if v is None:
-            continue
-        if isinstance(v, float):
-            if v != v:
-                arr[j] = None
-                continue
-        elif isinstance(v, str):
-            if v.strip() == '':
-                arr[j] = None
-                continue
-        else:
-            try:
-                if pd.isna(v):
-                    arr[j] = None
-                    continue
-            except Exception:
-                pass
+        if arr[j] is not None and _is_missing(arr[j]):
+            arr[j] = None
 
 # Legacy function, not used anymore. Still remains here just in case we need it later.
 def _external_sort_emof_csv(path: str, chunk_size: int = 200000) -> None:
@@ -688,7 +694,7 @@ def _create_emof_table_event_mode(
                 unit_col = f"{sf}_unit"
                 for _, row in frame.iterrows():
                     src_val = row.get('value')
-                    if pd.isna(src_val) or _normalize_str(src_val) == '':
+                    if _is_missing(src_val):
                         continue
                     if ti['is_categorical']:
                         if _normalize_str(src_val).lower() != ti['templ_value_norm_lower']:
@@ -701,7 +707,7 @@ def _create_emof_table_event_mode(
 
                     if tun == 'provided':
                         unit_val = row.get(unit_col)
-                        if pd.isna(unit_val) or _normalize_str(unit_val) == '':
+                        if _is_missing(unit_val):
                             raise ValueError(
                                 f"For measurementType '{ti['output_meas_type']}', measurementUnit='provided' but unit is blank for eventID '{row.get('eventID', '')}'."
                             )

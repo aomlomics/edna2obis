@@ -20,6 +20,8 @@ See [docs/RELEASING.md](docs/RELEASING.md) for how releases are made.
 - WoRMS matching now removes SILVA rank prefixes (`d__`, `p__`, ...) before looking names up, as GBIF matching already did. Before, every rank of a SILVA taxonomy string was sent as e.g. `d Bacteria` and nothing matched, so all 16S records became `incertae sedis`.
 - WoRMS and GBIF matching remove PR2 organelle suffixes (`:nucl`, `:plas`, `:apic`, `:chrom`, `:mito`) and skip PR2 placeholder ranks (`Cryptophyta_X`, `Dinophyceae_XXX_sp.`), which were sent as names and failed.
 - WoRMS and GBIF matching remove SINTAX rank prefixes (`d:Bacteria`, `p:Firmicutes`). SINTAX separates ranks with commas, so these strings need converting to `;` first. `verbatimIdentification` is published unchanged.
+- eMoF measurements were lost for every sample when even one sample had no value: `drop_some_na_columns` dropped any metadata column with a blank before the eMoF was built. Columns named in the eMoF template (and their `emof_source_aliases`) are now kept, and samples without a value just get no row for that measurement.
+- FAIRe missing-data placeholders (`not applicable`, `not collected`, `not provided`, `missing`, `restricted access`, including `missing: <reason>`) were written to the eMoF as measurement values. They are now treated like blanks.
 
 ## [4.0.1] - 2026-11-24
 
