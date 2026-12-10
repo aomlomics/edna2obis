@@ -13,6 +13,7 @@ import sys
 import os
 import pickle
 
+from .classifier_tokens import strip_classifier_tokens
 from .lookup_failures import (
     TaxonomicLookupFailed,
     call_with_retry,
@@ -539,14 +540,16 @@ def parse_semicolon_taxonomy(tax_string):
     """
     if pd.isna(tax_string) or not str(tax_string).strip():
         return []
-    
-    # Fast string cleaning with chained replacements
-    cleaned_string = str(tax_string).replace('_', ' ').replace('-', ' ').replace('/', ' ')
-    
+
     # Split and clean in one pass
     cleaned_names = []
-    for name in cleaned_string.split(';'):
-        name = name.strip()
+    for name in str(tax_string).split(';'):
+        name = strip_classifier_tokens(name)
+        if name is None:
+            continue
+
+        # Fast string cleaning with chained replacements
+        name = name.replace('_', ' ').replace('-', ' ').replace('/', ' ').strip()
         if not name or name.lower() == 'unassigned':
             continue
             

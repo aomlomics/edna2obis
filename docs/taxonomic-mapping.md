@@ -5,7 +5,7 @@ Taxonomic assignment (matching ASVs/OTUs to taxa) happens before edna2obis. Taxo
 
 ## WoRMS
 
-- Clean `verbatimIdentification`: split by `;`, replace `_ - /` with spaces, trim, remove trailing “sp.”/“spp.” and numbers, drop empty/“unassigned”.
+- Clean `verbatimIdentification`: split by `;`, remove classifier formatting (see [Classifier formatting](#classifier-formatting)), replace `_ - /` with spaces, trim, remove trailing “sp.”/“spp.” and numbers, drop empty/“unassigned”. `verbatimIdentification` itself is published unchanged.
 - If it exists as a species by AphiaID in the local reference database file provided (optionally), look up AphiaID directly and fill fields.
 - Otherwise, use WoRMS “Match Names”:
   - Start from the most specific level (ex: species) and move broader only if needed.
@@ -18,9 +18,20 @@ Taxonomic assignment (matching ASVs/OTUs to taxa) happens before edna2obis. Taxo
 - Fill: `scientificName`, `scientificNameID` (LSID), `taxonRank`, ranks (`kingdom … species`), `nameAccordingTo=WoRMS`, plus `cleanedTaxonomy` and `match_type_debug`.
 - Endpoints: AphiaID record; Match Names.
 
+## Classifier formatting
+
+Before matching, WoRMS and GBIF both remove the formatting that reference databases add to each rank. The presets are in `CLASSIFIER_PRESETS` in `src/taxonomic_alignment/classifier_tokens.py`, and all of them are applied:
+
+- SILVA rank prefixes: `d__Bacteria` → `Bacteria` (`d__ p__ c__ o__ f__ g__ s__`).
+- SINTAX rank prefixes: `d:Bacteria` → `Bacteria` (`d: k: p: c: o: f: g: s: t:`). SINTAX output separates ranks with commas, so convert them to `;` before filling in the taxonomy table.
+- PR2 organelle suffixes: `Cryptophyta:nucl` → `Cryptophyta` (also `:plas`, `:apic`, `:chrom`, `:mito`).
+- PR2 placeholder ranks for unnamed levels (`Cryptophyta_X`, `Dinophyceae_XXX`, `Dinophyceae_XXX_sp.`) are skipped.
+
+To handle another reference database or token, add or edit an entry in `CLASSIFIER_PRESETS`.
+
 ## GBIF
 
-- Clean `verbatimIdentification` as above and remove rank prefixes like `d__`, `p__`, etc.
+- Clean `verbatimIdentification` as above, including [classifier formatting](#classifier-formatting).
 - Try the most specific level first; move broader only if needed.
 - For each candidate from the initial lookup, confirm against the GBIF backbone to get a confidence score.
 - Choose the highest-confidence accepted match by default; optionally choose by lineage `assignment_score` first when `gbif_use_assignment_score_for_selection` is true. Include accepted candidates and unaccepted/synonym review rows in the review list. If none, set `scientificName=incertae sedis`.
