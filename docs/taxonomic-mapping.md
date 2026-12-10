@@ -20,14 +20,32 @@ Taxonomic assignment (matching ASVs/OTUs to taxa) happens before edna2obis. Taxo
 
 ## Classifier formatting
 
-Before matching, WoRMS and GBIF both remove the formatting that reference databases add to each rank. The presets are in `CLASSIFIER_PRESETS` in `src/taxonomic_alignment/classifier_tokens.py`, and all of them are applied:
+Before matching, WoRMS and GBIF both clean each `verbatimIdentification` the same way: the string is split on `;` into ranks, and the formatting that classifiers and reference databases add to each rank is removed. Only the names sent to WoRMS/GBIF change; `verbatimIdentification` is published as written.
 
-- SILVA rank prefixes: `d__Bacteria` → `Bacteria` (`d__ p__ c__ o__ f__ g__ s__`).
-- SINTAX rank prefixes: `d:Bacteria` → `Bacteria` (`d: k: p: c: o: f: g: s: t:`). SINTAX output separates ranks with commas, so convert them to `;` before filling in the taxonomy table.
-- PR2 organelle suffixes: `Cryptophyta:nucl` → `Cryptophyta` (also `:plas`, `:apic`, `:chrom`, `:mito`).
-- PR2 placeholder ranks for unnamed levels (`Cryptophyta_X`, `Dinophyceae_XXX`, `Dinophyceae_XXX_sp.`) are skipped.
+### Supported taxonomic classifier output formats
 
-To handle another reference database or token, add or edit an entry in `CLASSIFIER_PRESETS`.
+| Reference database / classifier | Example `verbatimIdentification` | What edna2obis removes |
+|---|---|---|
+| Plain names (DADA2 `assignTaxonomy`, RDP, QIIME2 classifiers or BLAST/VSEARCH consensus with no prefixes, NCBI, MIDORI) | `Bacteria;Proteobacteria;Gammaproteobacteria;Vibrio` | Nothing; used as is. |
+| GTDB | `d__Bacteria;p__Proteobacteria;...;s__Vibrio_harveyi` | `d__ p__ c__ o__ f__ g__ s__` rank prefixes. |
+| Greengenes, UNITE | `k__Fungi;p__Ascomycota;...;s__Aspergillus_niger` | `k__ p__ c__ o__ f__ g__ s__` rank prefixes. |
+| SILVA with QIIME2-style labels | `d__Bacteria;p__Proteobacteria;...` | Rank prefixes, as above. |
+| SILVA, numbered levels (older QIIME exports) | `D_0__Bacteria;D_1__Proteobacteria;...` | `D_0__`, `D_1__`, ... prefixes. |
+| SINTAX (VSEARCH/USEARCH) | `d:Bacteria;p:Firmicutes;...` | `d: k: p: c: o: f: g: s: t:` prefixes. SINTAX separates ranks with commas, so convert them to `;` before filling in the taxonomy table. |
+| PR2 | `Eukaryota;Cryptophyta:nucl;Dinophyceae_XXX_sp.` | `:nucl :plas :apic :chrom :mito` suffixes; placeholder ranks for unnamed levels (`Cryptophyta_X`, `Dinophyceae_XXX`, `Dinophyceae_XXX_sp.`) are skipped. |
+
+Any single letter followed by `__` is accepted as a rank prefix, not only the letters in the table, so other tools that use the `x__Name` style also work. Prefixes are only removed from the start of a rank.
+
+After the prefixes and suffixes are removed, both WoRMS and GBIF matching also:
+
+- Replace `_`, `-` and `/` with spaces: `Escherichia_coli` → `Escherichia coli`, `Clostridium_sensu_stricto` → `Clostridium sensu stricto`.
+- Remove `sp.` / `spp.`: `Vibrio sp.` → `Vibrio`.
+- Trim whitespace and drop empty ranks and `unassigned` (GBIF also drops `unknown` and `no hit`).
+- WoRMS also removes digits from names.
+
+### Adding another format
+
+Add or edit an entry in `CLASSIFIER_PRESETS` in `src/taxonomic_alignment/classifier_tokens.py`. Each entry lists regular expressions for `prefixes`, `suffixes` and `placeholders`. All entries are applied to every rank, so keep patterns specific enough not to match real taxon names. Update the table above when you add one.
 
 ## GBIF
 
