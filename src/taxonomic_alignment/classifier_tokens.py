@@ -10,9 +10,15 @@ Only the names sent to WoRMS/GBIF change; verbatimIdentification is published as
 import re
 
 CLASSIFIER_PRESETS = {
-    # SILVA rank prefixes: "d__Bacteria", "p__Proteobacteria"
-    'SILVA': {
-        'prefixes': [r'[dpcofgs]__'],
+    # Single-letter rank prefixes followed by two underscores, as written by GTDB, Greengenes, UNITE
+    # and SILVA with QIIME2-style labels: "d__Bacteria", "k__Fungi", "s__Vibrio_harveyi".
+    # Any letter is accepted (the same rule OceanDNAExplorer uses), not only d/p/c/o/f/g/s.
+    'GTDB_Greengenes_SILVA': {
+        'prefixes': [r'[a-zA-Z]__'],
+    },
+    # Older SILVA exports from QIIME 1/2 number the levels: "D_0__Bacteria", "D_5__Vibrio"
+    'SILVA_numbered': {
+        'prefixes': [r'D_\d+__'],
     },
     # SINTAX single-letter rank prefixes: "d:Bacteria", "k:Fungi", "t:" for strain (VSEARCH manual)
     'SINTAX': {

@@ -121,7 +121,7 @@ Your ASV raw data files should look like this:
 
 **Note**: Taxonomy is complex, so edna2obis accepts any list of taxonomic ranks as long as they are between `verbatimIdentification` and `Confidence`. For example, 16S and 18S assay data can use different rank names and counts. The code assigns taxonomy based on what ranks each API returns.
 
-`verbatimIdentification` strings may or may not include prepended rank prefixes with underscores. The code removes these during processing when present.
+`verbatimIdentification` strings may or may not include prepended rank prefixes with underscores. The code removes these during processing when present. See [supported taxonomic classifier output formats](taxonomic-mapping.md#supported-taxonomic-classifier-output-formats) for the formats that are handled.
 
 `featureid` (`seq_id` in generic FAIRe) is a hash of the DNA sequence and acts as a unique identifier.
 
