@@ -99,8 +99,8 @@ event_core:
   institutionID: { tier: sample, source: occurrence }
   locationID: { tier: sample, source: occurrence }
   waterBody: { tier: sample, source: occurrence }
-  sampleSizeValue: { tier: sample, source: occurrence }
-  sampleSizeUnit: { tier: sample, source: occurrence }
+  sampleSizeValue: { tier: library, source: occurrence }           # reads per library (lib_id), so not a sample-event value
+  sampleSizeUnit: { tier: library, source: occurrence }
   recordedBy: { tier: sample, source: occurrence }
   materialSampleID: { tier: both, source: occurrence }
   eventDate: { tier: sample, source: occurrence }
