@@ -2342,15 +2342,17 @@ def main(config_path=None):
             with perf_log.step("create_meta_xml"):
                 console.print("Skipping output file splitting (split_output_by_short_name=false)")
                 reporter.add_text("Skipping output file splitting (split_output_by_short_name=false)")
+                occ_fn = f"occurrence_core_{api_choice.lower()}.csv"
+                if params.get("dwc_core_type", "occurrence") == "event":
+                    # Outside the try below: without a valid Event Core there is no archive, so errors stop the run.
+                    create_event_core(params, reporter, occurrence_filename=occ_fn)
+                    slim_occurrence_for_event_mode(params, reporter, occurrence_filename=occ_fn)
                 # Create Darwin Core Archive meta.xml in the run output folder (submission-ready)
                 try:
-                    occ_fn = f"occurrence_core_{api_choice.lower()}.csv"
                     emof_present = params.get("emof_enabled", True) and os.path.exists(os.path.join(output_dir, "eMoF.csv"))
                     metadata_fn = "eml.xml" if params.get("eml_enabled", False) else None
                     if params.get("dwc_core_type", "occurrence") == "event":
                         # Event Core: the Occurrence Core becomes an extension and event_core.csv is the core.
-                        create_event_core(params, reporter, occurrence_filename=occ_fn)
-                        slim_occurrence_for_event_mode(params, reporter, occurrence_filename=occ_fn)
                         ext_fns = [occ_fn, "dna_derived_extension.csv"]
                         if emof_present:
                             ext_fns.append("eMoF.csv")

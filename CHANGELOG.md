@@ -15,6 +15,9 @@ See [docs/RELEASING.md](docs/RELEASING.md) for how releases are made.
 
 ### Fixed
 - Event Core: `sampleSizeValue` and `sampleSizeUnit` are now written to each library event instead of the sample event. They are per-library read counts, so samples with several libraries got only the first library's count and the others were lost.
+- Event Core: a `lib_id` linked to more than one `samp_name` now stops the run with an error naming the affected IDs. Before, one sample was kept and the others were dropped without a message.
+- Event Core: a warning now names the columns and example events when occurrence rows for the same sample or library have different values. The first non-blank value is still the one written.
+- Event Core errors now stop the run when `split_output_by_short_name` is `false`. Before, they were reported as a `meta.xml` warning and the run finished without a valid archive.
 - `dwc_core_type` is back in `config.yaml` and added to both example configs. It was lost in a merge; the default is still `occurrence`.
 - WoRMS `higherClassification` lookups could hang for close to an hour per taxon when WoRMS was unresponsive (pyworms waits 300 s and retries 10 times). They now time out after 30 s, retry 3 times, and stop after 10 failures in a row, warning how many taxa were left blank.
 - The `higherClassification` cache is saved as lookups complete and when a run is interrupted, so stopped runs keep their progress.
