@@ -15,6 +15,7 @@ See [docs/RELEASING.md](docs/RELEASING.md) for how releases are made.
 
 ### Fixed
 - Event Core: `sampleSizeValue` and `sampleSizeUnit` are now written to each library event instead of the sample event. They are per-library read counts, so samples with several libraries got only the first library's count and the others were lost.
+- Event Core: date, coordinates, depth, locality, license and other shared fields are now written to library events as well as sample events. Occurrences link to the library event and GBIF does not copy values from parent events, so those occurrences would have had no date or location there.
 - Event Core: a `lib_id` linked to more than one `samp_name` now stops the run with an error naming the affected IDs. Before, one sample was kept and the others were dropped without a message.
 - Event Core: a warning now names the columns and example events when occurrence rows for the same sample or library have different values. The first non-blank value is still the one written.
 - Event Core errors now stop the run when `split_output_by_short_name` is `false`. Before, they were reported as a `meta.xml` warning and the run finished without a valid archive.

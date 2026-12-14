@@ -89,27 +89,29 @@ dna_derived_extension:
 # The Event Core is built from the finished Occurrence Core, so 'source: occurrence' means
 # "copy this column straight from the occurrence row". 'tier' says which event rows the field
 # belongs to: sample = the water-sample event, library = the sequencing-library event, both = all rows.
+# Occurrences link to the library event, and GBIF does not copy values from a parent event to its
+# children. Anything an occurrence needs (date, location, license, ...) must be on library rows, so use 'both'.
 event_core:
   eventID: { tier: both, source: constructed }              # samp_name for sample rows, lib_id for library rows
   parentEventID: { tier: both, source: constructed }        # blank for sample rows, samp_name for library rows
   eventType: { tier: both, source: constructed }            # "sample" or "library"
-  datasetID: { tier: sample, source: occurrence }
-  bibliographicCitation: { tier: sample, source: occurrence }
-  license: { tier: sample, source: occurrence }
-  institutionID: { tier: sample, source: occurrence }
-  locationID: { tier: sample, source: occurrence }
-  waterBody: { tier: sample, source: occurrence }
+  datasetID: { tier: both, source: occurrence }
+  bibliographicCitation: { tier: both, source: occurrence }
+  license: { tier: both, source: occurrence }
+  institutionID: { tier: both, source: occurrence }
+  locationID: { tier: both, source: occurrence }
+  waterBody: { tier: both, source: occurrence }
   sampleSizeValue: { tier: library, source: occurrence }           # reads per library (lib_id), so not a sample-event value
   sampleSizeUnit: { tier: library, source: occurrence }
-  recordedBy: { tier: sample, source: occurrence }
+  recordedBy: { tier: both, source: occurrence }
   materialSampleID: { tier: both, source: occurrence }
-  eventDate: { tier: sample, source: occurrence }
-  minimumDepthInMeters: { tier: sample, source: occurrence }
-  maximumDepthInMeters: { tier: sample, source: occurrence }
-  locality: { tier: sample, source: occurrence }
-  decimalLatitude: { tier: sample, source: occurrence }
-  decimalLongitude: { tier: sample, source: occurrence }
-  geodeticDatum: { tier: sample, source: occurrence }
+  eventDate: { tier: both, source: occurrence }
+  minimumDepthInMeters: { tier: both, source: occurrence }
+  maximumDepthInMeters: { tier: both, source: occurrence }
+  locality: { tier: both, source: occurrence }
+  decimalLatitude: { tier: both, source: occurrence }
+  decimalLongitude: { tier: both, source: occurrence }
+  geodeticDatum: { tier: both, source: occurrence }
   associatedSequences: { tier: library, source: occurrence }
 
 # Occurrence Core Mappings
