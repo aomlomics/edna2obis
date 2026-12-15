@@ -18,6 +18,12 @@ See [docs/RELEASING.md](docs/RELEASING.md) for how releases are made.
 - WoRMS `higherClassification` cache (`worms_higherClassification_cache.pkl`) now lives in `output_dir` (`outputs/` by default) and is shared by all runs, instead of each run's own folder. Existing per-run caches are merged in automatically.
 
 ### Fixed
+- Event Core: `sampleSizeValue` and `sampleSizeUnit` are now written to each library event instead of the sample event. They are per-library read counts, so samples with several libraries got only the first library's count and the others were lost.
+- Event Core: date, coordinates, depth, locality, license and other shared fields are now written to library events as well as sample events. Occurrences link to the library event and GBIF does not copy values from parent events, so those occurrences would have had no date or location there.
+- Event Core: a `lib_id` linked to more than one `samp_name` now stops the run with an error naming the affected IDs. Before, one sample was kept and the others were dropped without a message.
+- Event Core: a warning now names the columns and example events when occurrence rows for the same sample or library have different values. The first non-blank value is still the one written.
+- Event Core errors now stop the run when `split_output_by_short_name` is `false`. Before, they were reported as a `meta.xml` warning and the run finished without a valid archive.
+- `dwc_core_type` is back in `config.yaml` and added to both example configs. It was lost in a merge; the default is still `occurrence`.
 - WoRMS `higherClassification` lookups could hang for close to an hour per taxon when WoRMS was unresponsive (pyworms waits 300 s and retries 10 times). They now time out after 30 s, retry 3 times, and stop after 10 failures in a row, warning how many taxa were left blank.
 - The `higherClassification` cache is saved as lookups complete and when a run is interrupted, so stopped runs keep their progress.
 - GBIF matching works with pygbif 0.6.6 and later, which call GBIF's v2 match service. edna2obis now asks it for the GBIF Backbone checklist and converts the response to the v1 layout, so results match older pygbif. The `pygbif<=0.6.5` pin stays for now.

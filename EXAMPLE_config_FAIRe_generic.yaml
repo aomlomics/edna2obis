@@ -13,6 +13,12 @@ metadata_format: "GENERIC"  # "NOAA" or "GENERIC". NOAA format has separate anal
 edna2obis_run_name: "Whale_Prey_Taxa_Testing_20251015" # This name will be used to name your config file (outputted for your convenience after your run is complete)
 # This name will also be used to name your HTML report and Taxa mapping INFO files.
 
+# --- Darwin Core CORE TYPE ---
+# Controls the structure of the Darwin Core Archive that edna2obis produces.
+#   "occurrence" (default) = Occurrence Core + DNA Derived extension (+ optional eMoF, EML) + meta.xml
+#   "event"                = Event Core + Occurrence extension + DNA Derived extension (+ optional eMoF linked to events and occurrences, EML) + meta.xml
+dwc_core_type: "occurrence"
+
 # ================================STEP 2========================================
 # Metadata source: true = You have one Excel file, with all your metadata as seperate sheets in the same Excel file.
 # false = You have separate TSV files, one for each metadata sheet.

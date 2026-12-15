@@ -28,6 +28,39 @@ def _load_event_core_mapping(params):
     return cfg
 
 
+def _check_single_parent(work):
+    """Raise if any library (eventID) is linked to more than one sample (parentEventID)."""
+    parents_per_lib = work.groupby('eventID')['parentEventID'].nunique()
+    bad_libs = parents_per_lib[parents_per_lib > 1].index
+    if len(bad_libs) == 0:
+        return
+    parents = work[work['eventID'].isin(bad_libs[:5])].groupby('eventID')['parentEventID'].unique()
+    examples = '; '.join(
+        f"{lib} -> {', '.join(p for p in samples if pd.notna(p))}" for lib, samples in parents.items()
+    )
+    raise ValueError(
+        f"Event Core: {len(bad_libs)} library event(s) (lib_id) are linked to more than one sample (samp_name). "
+        f"Each lib_id must belong to exactly one samp_name; check experimentRunMetadata. Examples: {examples}"
+    )
+
+
+def _warn_on_conflicts(work, key, value_cols, tier, reporter):
+    """Warn when rows of the same event disagree on a value the event row can only hold once."""
+    if not reporter or not value_cols:
+        return
+    # nunique() ignores blanks, so a value next to a blank is not a conflict.
+    conflicts = work.groupby(key)[value_cols].nunique() > 1
+    conflict_cols = [c for c in value_cols if conflicts[c].any()]
+    if not conflict_cols:
+        return
+    event_ids = conflicts.index[conflicts.any(axis=1)]
+    reporter.add_warning(
+        f"Event Core: occurrence rows disagree on {tier}-level values for {len(event_ids)} {tier} event(s). "
+        f"The first non-blank value was kept. Columns: {', '.join(conflict_cols)}. "
+        f"Example eventIDs: {', '.join(map(str, event_ids[:5]))}"
+    )
+
+
 def create_event_core(params, reporter=None, occurrence_filename=None):
     """Write event_core.csv next to the Occurrence Core and return its filename."""
     output_dir = params.get('output_dir', 'outputs/')
@@ -64,6 +97,11 @@ def create_event_core(params, reporter=None, occurrence_filename=None):
     id_like = {'eventID', 'parentEventID', 'eventType'}
     sample_value_cols = [c for c in columns if c not in id_like and tiers[c] in ('sample', 'both') and c in occ.columns]
     library_value_cols = [c for c in columns if c not in id_like and tiers[c] in ('library', 'both') and c in occ.columns]
+
+    # The groupby.first() calls below keep one value per event, so check first what they would hide.
+    _check_single_parent(work)
+    _warn_on_conflicts(work, 'parentEventID', sample_value_cols, 'sample', reporter)
+    _warn_on_conflicts(work, 'eventID', library_value_cols, 'library', reporter)
 
     # Sample events: one row per samp_name (the occurrence's parentEventID).
     sample_df = work.groupby('parentEventID', sort=True)[sample_value_cols].first().reset_index()
