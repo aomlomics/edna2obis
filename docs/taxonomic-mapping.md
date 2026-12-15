@@ -5,7 +5,7 @@ Taxonomic assignment (matching ASVs/OTUs to taxa) happens before edna2obis. Taxo
 
 ## WoRMS
 
-- Clean `verbatimIdentification`: split by `;`, replace `_ - /` with spaces, trim, remove trailing “sp.”/“spp.” and numbers, drop empty/“unassigned”.
+- Clean `verbatimIdentification`: split by `;`, remove classifier formatting (see [Classifier formatting](#classifier-formatting)), replace `_ - /` with spaces, trim, remove trailing “sp.”/“spp.” and numbers, drop empty/“unassigned”. `verbatimIdentification` itself is published unchanged.
 - If it exists as a species by AphiaID in the local reference database file provided (optionally), look up AphiaID directly and fill fields.
 - Otherwise, use WoRMS “Match Names”:
   - Start from the most specific level (ex: species) and move broader only if needed.
@@ -18,9 +18,38 @@ Taxonomic assignment (matching ASVs/OTUs to taxa) happens before edna2obis. Taxo
 - Fill: `scientificName`, `scientificNameID` (LSID), `taxonRank`, ranks (`kingdom … species`), `nameAccordingTo=WoRMS`, plus `cleanedTaxonomy` and `match_type_debug`.
 - Endpoints: AphiaID record; Match Names.
 
+## Classifier formatting
+
+Before matching, WoRMS and GBIF both clean each `verbatimIdentification` the same way: the string is split on `;` into ranks, and the formatting that classifiers and reference databases add to each rank is removed. Only the names sent to WoRMS/GBIF change; `verbatimIdentification` is published as written.
+
+### Supported taxonomic classifier output formats
+
+| Reference database / classifier | Example `verbatimIdentification` | What edna2obis removes |
+|---|---|---|
+| Plain names (DADA2 `assignTaxonomy`, RDP, QIIME2 classifiers or BLAST/VSEARCH consensus with no prefixes, NCBI, MIDORI) | `Bacteria;Proteobacteria;Gammaproteobacteria;Vibrio` | Nothing; used as is. |
+| GTDB | `d__Bacteria;p__Proteobacteria;...;s__Vibrio_harveyi` | `d__ p__ c__ o__ f__ g__ s__` rank prefixes. |
+| Greengenes, UNITE | `k__Fungi;p__Ascomycota;...;s__Aspergillus_niger` | `k__ p__ c__ o__ f__ g__ s__` rank prefixes. |
+| SILVA with QIIME2-style labels | `d__Bacteria;p__Proteobacteria;...` | Rank prefixes, as above. |
+| SILVA, numbered levels (older QIIME exports) | `D_0__Bacteria;D_1__Proteobacteria;...` | `D_0__`, `D_1__`, ... prefixes. |
+| SINTAX (VSEARCH/USEARCH) | `d:Bacteria;p:Firmicutes;...` | `d: k: p: c: o: f: g: s: t:` prefixes. SINTAX separates ranks with commas, so convert them to `;` before filling in the taxonomy table. |
+| PR2 | `Eukaryota;Cryptophyta:nucl;Dinophyceae_XXX_sp.` | `:nucl :plas :apic :chrom :mito` suffixes; placeholder ranks for unnamed levels (`Cryptophyta_X`, `Dinophyceae_XXX`, `Dinophyceae_XXX_sp.`) are skipped. |
+
+Any single letter followed by `__` is accepted as a rank prefix, not only the letters in the table, so other tools that use the `x__Name` style also work. Prefixes are only removed from the start of a rank.
+
+After the prefixes and suffixes are removed, both WoRMS and GBIF matching also:
+
+- Replace `_`, `-` and `/` with spaces: `Escherichia_coli` → `Escherichia coli`, `Clostridium_sensu_stricto` → `Clostridium sensu stricto`.
+- Remove `sp.` / `spp.`: `Vibrio sp.` → `Vibrio`.
+- Trim whitespace and drop empty ranks and `unassigned` (GBIF also drops `unknown` and `no hit`).
+- WoRMS also removes digits from names.
+
+### Adding another format
+
+Add or edit an entry in `CLASSIFIER_PRESETS` in `src/taxonomic_alignment/classifier_tokens.py`. Each entry lists regular expressions for `prefixes`, `suffixes` and `placeholders`. All entries are applied to every rank, so keep patterns specific enough not to match real taxon names. Update the table above when you add one.
+
 ## GBIF
 
-- Clean `verbatimIdentification` as above and remove rank prefixes like `d__`, `p__`, etc.
+- Clean `verbatimIdentification` as above, including [classifier formatting](#classifier-formatting).
 - Try the most specific level first; move broader only if needed.
 - For each candidate from the initial lookup, confirm against the GBIF backbone to get a confidence score.
 - Choose the highest-confidence accepted match by default; optionally choose by lineage `assignment_score` first when `gbif_use_assignment_score_for_selection` is true. Include accepted candidates and unaccepted/synonym review rows in the review list. If none, set `scientificName=incertae sedis`.
@@ -40,6 +69,14 @@ Taxonomic assignment (matching ASVs/OTUs to taxa) happens before edna2obis. Taxo
 - `gbif_use_assignment_score_for_selection`: GBIF only. If true, lineage `assignment_score` is used before GBIF confidence when choosing `selected_match`
 - `gbif_return_higher_classification`: GBIF only. If true, calls the parents endpoint and includes `higherClassification`
 - Local reference database (WoRMS only) for fast AphiaID lookups
+- `worms_return_higher_classification`: WoRMS only. If true, looks up each matched taxon's classification and includes `higherClassification` (see below)
+
+### WoRMS `higherClassification` lookups
+
+With `worms_return_higher_classification: true`, edna2obis makes one WoRMS request per unique matched taxon, up to 6 at a time.
+
+- **Cache:** results are saved to `worms_higherClassification_cache.pkl` in your `output_dir` (`outputs/` by default), shared by every run. The cache is written every 50 lookups and again if the run stops, so an interrupted or failed run keeps its progress and a rerun only fetches what is missing. Caches left in a run's own folder by earlier versions are read and merged in.
+- **Unresponsive WoRMS:** each request gives up after 30 s without data and is retried 3 times. After 10 failures in a row, edna2obis assumes WoRMS is down and stops making lookups. The run still finishes, with `higherClassification` blank for the taxa it couldn't look up, and a warning in the log says how many. Rerun later to fill them in.
 
 Also writes `taxa_mapping_INFO_<API>.xlsx` (sheet `taxa_mapping_INFO`). One row can appear per candidate match, not only the match used in the occurrence file.
 

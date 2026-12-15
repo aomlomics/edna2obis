@@ -223,6 +223,12 @@ def assign_taxonomy(params, data, raw_data_tables, reporter):
                     params_dict=params,
                     n_proc=params.get('gbif_n_proc', 0)
                 )
+                api_info = params.get('gbif_match_api_info')
+                if api_info:
+                    reporter.add_text(
+                        "Current GBIF name-matching configuration: "
+                        f"{GBIF_matching.gbif_api_label(api_info)}."
+                    )
                 if params.get('gbif_n_proc_effective', 0) >= 8:
                     reporter.add_warning(
                         f"GBIF used {params['gbif_n_proc_effective']} parallel workers — may hit API rate limits or errors."
