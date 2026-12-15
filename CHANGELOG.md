@@ -6,7 +6,11 @@ See [docs/RELEASING.md](docs/RELEASING.md) for how releases are made.
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-12-10
+
 ### Added
+- WoRMS and GBIF matching remove any single-letter rank prefix followed by two underscores (`k__Fungi` from Greengenes and UNITE, `t__`, ...), not only `d p c o f g s`, and the numbered SILVA prefixes `D_0__`, `D_1__`, ... This covers every taxonomy format OceanDNAExplorer reads.
+- [docs/taxonomic-mapping.md](docs/taxonomic-mapping.md) lists the supported taxonomic classifier output formats and how they compare with OceanDNAExplorer's parsing.
 - `python main.py --config <file>` (`-c`) runs with any config file, without editing `config.yaml`'s `run_config_path`. `python main.py --help` lists the options.
 - `src/taxonomic_alignment/classifier_tokens.py`: presets (`CLASSIFIER_PRESETS`) for the formatting reference databases add to taxonomy ranks, shared by WoRMS and GBIF matching. Add an entry there to handle another reference database.
 
@@ -83,7 +87,8 @@ First script-based (non-notebook) release with configuration files. Tags `v3.0.1
 
 Notebook-based workflow. See the `legacy-v1` branch.
 
-[Unreleased]: https://github.com/aomlomics/edna2obis/compare/v4.0.1...HEAD
+[Unreleased]: https://github.com/aomlomics/edna2obis/compare/v4.1.0...HEAD
+[4.1.0]: https://github.com/aomlomics/edna2obis/compare/v4.0.1...v4.1.0
 [4.0.1]: https://github.com/aomlomics/edna2obis/compare/v4.0.0...v4.0.1
 [4.0.0]: https://github.com/aomlomics/edna2obis/compare/v3.2.0...v4.0.0
 [3.2.0]: https://github.com/aomlomics/edna2obis/compare/v3.1.0...v3.2.0
