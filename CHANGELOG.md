@@ -6,6 +6,9 @@ See [docs/RELEASING.md](docs/RELEASING.md) for how releases are made.
 
 ## [Unreleased]
 
+### Fixed
+- `eml.xml` groups keywords by thesaurus. Before, each keyword was written as its own set, so the IPT showed one entry per keyword.
+
 ## [4.1.0] - 2026-12-10
 
 ### Added
