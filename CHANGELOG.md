@@ -7,7 +7,7 @@ See [docs/RELEASING.md](docs/RELEASING.md) for how releases are made.
 ## [Unreleased]
 
 ### Fixed
-- `meta.xml` uses the term URIs registered by GBIF. Before, the IPT could not map `license`, `bibliographicCitation` or most DNA derived columns. `eMoF.csv` is now declared as OBIS's `ExtendedMeasurementOrFact`, so `measurementTypeID` and `measurementUnitID` are mapped.
+- `meta.xml` uses the term URIs registered by GBIF. Before, the IPT could not map `license`, `bibliographicCitation` or most DNA derived columns. `eMoF.csv` is now declared as OBIS's `ExtendedMeasurementOrFact`, so `measurementTypeID` and `measurementUnitID` are mapped. The report warns about columns that won't be published because the extension doesn't have them, such as `verbatimMeasurementType` in the eMoF. (#48)
 
 ## [4.1.0] - 2026-12-10
 

@@ -172,9 +172,15 @@ _EMOF_TERMS = {
     "measurementDeterminedBy": "http://rs.tdwg.org/dwc/terms/measurementDeterminedBy",
     "measurementMethod": "http://rs.tdwg.org/dwc/terms/measurementMethod",
     "measurementRemarks": "http://rs.tdwg.org/dwc/terms/measurementRemarks",
-    # Not in the extension, so the IPT ignores them
+    # Not in the extension, so the IPT ignores them (see UNPUBLISHED_COLUMNS)
     "eventID": DWC_TERMS_NS + "eventID",
     "verbatimMeasurementType": DWC_TERMS_NS + "verbatimMeasurementType",
+}
+
+# Darwin Core terms that edna2obis writes but the extension doesn't have, so their data is not published.
+# eventID is left out because nothing is lost: the core file has it too.
+UNPUBLISHED_COLUMNS = {
+    EMOF_ROW_TYPE: {"verbatimMeasurementType"},
 }
 
 # Lookups ignore case: edna2obis writes DNA_sequence, GBIF registers dna_sequence.
