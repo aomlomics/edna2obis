@@ -712,24 +712,25 @@ def _create_coverage_element(parent: ET.Element, eml_config: Dict) -> None:
 
 
 def _create_keywords_element(parent: ET.Element, keywords: List[Dict]) -> None:
-    """Create keyword sets"""
-    if not keywords:
-        return
-        
-    for keyword_data in keywords:
-        if isinstance(keyword_data, dict):
-            keyword_set = ET.SubElement(parent, 'keywordSet')
-            
-            keyword = _safe_get(keyword_data, 'keyword')
-            if keyword:
-                ET.SubElement(keyword_set, 'keyword').text = keyword
-                
-            thesaurus = _safe_get(keyword_data, 'thesaurus')
-            if thesaurus:
-                ET.SubElement(keyword_set, 'keywordThesaurus').text = thesaurus
-            else:
-                # Required field, use placeholder if not provided
-                ET.SubElement(keyword_set, 'keywordThesaurus').text = "N/A"
+    """Create one keywordSet per thesaurus. The IPT shows each keywordSet as a separate entry."""
+    keyword_sets = {}
+    for keyword_data in keywords or []:
+        if not isinstance(keyword_data, dict):
+            continue
+        keyword = _safe_get(keyword_data, 'keyword').strip()
+        if not keyword:
+            continue
+        # keywordThesaurus is required, so keywords without one share an "N/A" set
+        thesaurus = _safe_get(keyword_data, 'thesaurus').strip() or 'N/A'
+        if thesaurus.lower() == 'n/a':
+            thesaurus = 'N/A'
+        keyword_sets.setdefault(thesaurus, []).append(keyword)
+
+    for thesaurus, terms in keyword_sets.items():
+        keyword_set = ET.SubElement(parent, 'keywordSet')
+        for term in terms:
+            ET.SubElement(keyword_set, 'keyword').text = term
+        ET.SubElement(keyword_set, 'keywordThesaurus').text = thesaurus
 
 
 def _create_methods_element(parent: ET.Element, methods_config: Dict) -> None:
